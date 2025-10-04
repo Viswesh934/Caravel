@@ -1,4 +1,4 @@
-import { Download, Trash2,FileSignature } from "lucide-react";
+import { Download, Trash2, Send, FileSignature, ArrowLeft } from "lucide-react";
 
 interface FieldRect {
   id: string;
@@ -20,6 +20,7 @@ interface HeaderProps {
   onExport: () => void;
   onSendToAPI: () => void;
   onClearAll: () => void;
+  onBackToUpload: () => void; // New prop
   fieldCount: number;
   isSending: boolean;
   selectedField: FieldRect | undefined;
@@ -28,9 +29,14 @@ interface HeaderProps {
 
 export function Header({
   fileName,
+  apiEndpoint,
+  onApiEndpointChange,
   onExport,
+  onSendToAPI,
   onClearAll,
+  onBackToUpload, // New prop
   fieldCount,
+  isSending,
   selectedField,
   onFieldUpdate
 }: HeaderProps) {
@@ -39,6 +45,16 @@ export function Header({
       <div className="max-w-[1800px] mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
+            {/* Back Button */}
+            <button
+              onClick={onBackToUpload}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors text-slate-300 hover:text-white group"
+              title="Back to file upload"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              Back
+            </button>
+            
             <FileSignature className="w-7 h-7 text-red-500" />
             <div>
               <h1 className="text-xl font-bold">PDF Field Mapper</h1>
@@ -63,6 +79,22 @@ export function Header({
                 </button>
               </div>
             )}
+            
+            <input
+              type="text"
+              value={apiEndpoint}
+              onChange={(e) => onApiEndpointChange(e.target.value)}
+              placeholder="API Endpoint"
+              className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:border-purple-500 outline-none w-64"
+            />
+            <button
+              onClick={onSendToAPI}
+              disabled={fieldCount === 0 || isSending}
+              className="flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-500 rounded-lg transition-all font-semibold shadow-lg hover:shadow-purple-500/50"
+            >
+              <Send className="w-4 h-4" />
+              {isSending ? 'Sending...' : `Send to API (${fieldCount})`}
+            </button>
             <button
               onClick={onExport}
               disabled={fieldCount === 0}

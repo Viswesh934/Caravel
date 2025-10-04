@@ -40,6 +40,18 @@ export default function App() {
     setSelectedFieldId(null);
   };
 
+  // New function to handle going back to upload screen
+  const handleBackToUpload = () => {
+    // Clean up PDF document
+    if (pdf) {
+      pdf.destroy();
+    }
+    setPdf(null);
+    setFields([]);
+    setFileName("");
+    setSelectedFieldId(null);
+  };
+
   const exportCoordinates = () => {
     const data = JSON.stringify({ 
       fields, 
@@ -131,6 +143,7 @@ export default function App() {
         onExport={exportCoordinates}
         onSendToAPI={sendToAPI}
         onClearAll={clearAllFields}
+        onBackToUpload={handleBackToUpload} // Pass the new handler
         fieldCount={fields.length}
         isSending={isSending}
         selectedField={selectedField}
@@ -155,7 +168,7 @@ export default function App() {
 
         {/* Field List Sidebar - Fixed and Always Visible */}
         <div className="w-80 bg-slate-900 border-l border-slate-800 flex flex-col">
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 overflow-hidden">
             <FieldList
               fields={fields}
               selectedFieldId={selectedFieldId}
